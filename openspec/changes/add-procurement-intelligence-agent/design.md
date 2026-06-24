@@ -5,6 +5,24 @@ The procurement intelligence agent is a Pydantic AI workflow that performs four 
 normalizes their outcomes, and emits one structured recommendation with a deterministic decision
 priority policy.
 
+## Group Review Summary
+This section captures the agreed architecture decisions for team review.
+
+1. Where decision logic lives:
+  Decision guarantees live in post-processing code in `agent.py`, not in prompt-only behavior.
+  The system prompt defines intent and rationale quality requirements, while deterministic
+  enforcement is handled by signal mapping and a single decision resolver function.
+
+2. How conflicting tool outputs are resolved:
+  Conflicts are resolved by strict precedence: `escalate` > `deny` > `approve`.
+  Any escalate-level signal from any tool overrides deny/pass signals; deny applies only when no
+  escalate exists.
+
+3. How tool errors are surfaced without crashing:
+  Each tool call is wrapped in a safe-call boundary that captures exceptions and converts them to
+  structured error payloads. Error payloads produce an escalate-level signal and are included in
+  the final rationale with tool-specific failure context.
+
 ## Architecture
 Components:
 - `models.py`
